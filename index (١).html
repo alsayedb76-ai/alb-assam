@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>البسّام — رفيقك الإيماني اليومي</title>
+  <meta name="description" content="ابتسم، واذكر الله، واجعل لك نصيبًا من القرآن كل يوم." />
+  <meta name="theme-color" content="#0F3D2E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="البسّام" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-wrap">
+        <img src="icons/icon-192.png" alt="شعار البسّام" class="brand-logo" />
+        <div>
+          <div class="brand-title">البسّام</div>
+          <div class="brand-sub">رفيقك الإيماني الهادئ</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="themeToggleBtn" class="icon-btn" title="تبديل الوضع الليلي والنهاري" aria-label="تبديل المظهر">🌙</button>
+        <button class="icon-btn" onclick="switchView('settings')" title="الإعدادات والتذكيرات" aria-label="الإعدادات">⚙️</button>
+      </div>
+    </header>
+
+    <!-- PWA Install Prompt Banner -->
+    <div id="installBanner" class="install-banner">
+      <div style="font-size:0.86rem;">
+        <strong>ثبّت «البسّام» على هاتفك</strong>
+        <div style="color:var(--text-muted);font-size:0.78rem;">يعمل كتطبيق مستقل وبدون إنترنت</div>
+      </div>
+      <button id="installBtn" class="btn btn-primary" style="padding:8px 14px;font-size:0.84rem;">تثبيت</button>
+    </div>
+
+    <!-- ==================== 1. الصفحة الرئيسية ==================== -->
+    <section id="view-home" class="view-section active">
+      <div class="hero-banner">
+        <button class="salawat-pill" onclick="quickSalawat()">
+          <span>ﷺ</span>
+          <span>صلِّ على النبي ﷺ</span>
+          <span id="heroSalawatBadge" style="background:rgba(0,0,0,0.25);padding:1px 8px;border-radius:99px;font-size:0.82rem;">0</span>
+        </button>
+        <div class="hadith-quote">«وتبسُّمك في وجه أخيك صدقة»</div>
+        <p class="hero-tagline">ابتسم، واذكر الله، واجعل لك نصيبًا من القرآن كل يوم.</p>
+        <div class="date-strip">
+          <span id="hijriDate">التاريخ الهجري</span>
+          <span id="gregorianDate">التاريخ الميلادي</span>
+        </div>
+      </div>
+
+      <!-- Daily Spiritual Message -->
+      <div class="daily-reflection" id="dailyMessageBox"></div>
+
+      <!-- Daily Quran Wird Status Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📖 ورد القرآن الكريم اليومي</div>
+          <span id="homeWirdStatusBadge" class="badge-pending">قيد القراءة</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.88rem;color:var(--text-muted);">
+          <span>الهدف اليومي: <strong id="homeWirdGoalText">صفحتان</strong></span>
+          <span>آخر موضع: <strong id="homeLastPageText">صفحة 1</strong></span>
+        </div>
+        <div class="progress-track">
+          <div id="homeWirdProgressBar" class="progress-fill" style="width:0%"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:12px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="switchView('quran')">متابعة القراءة</button>
+          <button id="homeCompleteWirdBtn" class="btn btn-gold" onclick="markWirdCompleted()">إتمام الورد ✓</button>
+        </div>
+      </div>
+
+      <!-- Quick Shortcuts -->
+      <div class="shortcuts-grid">
+        <button class="shortcut-btn" onclick="openAdhkarCategory('morning')">
+          <span class="shortcut-icon">🌅</span>
+          <span class="shortcut-label">أذكار الصباح</span>
+          <span class="shortcut-meta" id="shortMorningStatus">ابدأ يومك بذكر الله</span>
+        </button>
+        <button class="shortcut-btn" onclick="openAdhkarCategory('evening')">
+          <span class="shortcut-icon">🌙</span>
+          <span class="shortcut-label">أذكار المساء</span>
+          <span class="shortcut-meta" id="shortEveningStatus">حصن المساء الهادئ</span>
+        </button>
+        <button class="shortcut-btn" onclick="switchView('salawat')">
+          <span class="shortcut-icon">🤍</span>
+          <span class="shortcut-label">الصلاة على النبي ﷺ</span>
+          <span class="shortcut-meta" id="shortSalawatCount">اليوم: 0 مرة</span>
+        </button>
+        <button class="shortcut-btn" onclick="switchView('tasbih')">
+          <span class="shortcut-icon">📿</span>
+          <span class="shortcut-label">الاستغفار والتسبيح</span>
+          <span class="shortcut-meta" id="shortTasbihCount">اليوم: 0 تسبيحة</span>
+        </button>
+      </div>
+
+      <!-- Daily Achievements Summary -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🌱 ملخص إنجازك اليوم</div>
+          <button class="btn btn-outline" style="padding:5px 10px;font-size:0.8rem;" onclick="switchView('progress')">السجل الكامل</button>
+        </div>
+        <div class="summary-row">
+          <div class="stat-box">
+            <div class="stat-num" id="sumAdhkar">0/2</div>
+            <div class="stat-label">الصباح والمساء</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="sumSalawat">0</div>
+            <div class="stat-label">صلاة على النبي ﷺ</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="sumTasbih">0</div>
+            <div class="stat-label">استغفار وتسبيح</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. قسم ورد القرآن الكريم ==================== -->
+    <section id="view-quran" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📖 ورد القرآن الكريم</div>
+          <span style="font-size:0.82rem;color:var(--text-muted);" id="quranCommitmentRate">التزام الشهر: 0%</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div>
+            <label class="form-label" style="font-size:0.82rem;">مقدار الورد اليومي</label>
+            <select id="wirdGoalSelect" class="form-control" onchange="updateWirdGoal()">
+              <option value="1">صفحة واحدة</option>
+              <option value="2" selected>صفحتان</option>
+              <option value="5">5 صفحات</option>
+              <option value="10">10 صفحات (نصف جزء)</option>
+              <option value="20">20 صفحة (جزء كامل)</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" style="font-size:0.82rem;">الانتقال إلى صفحة (1-604)</label>
+            <div style="display:flex;gap:6px;">
+              <input type="number" id="pageJumpInput" min="1" max="604" class="form-control" placeholder="1" />
+              <button class="btn btn-primary" style="padding:0 12px;" onclick="jumpToQuranPage()">اذهب</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;color:var(--text-muted);background:var(--bg-soft);padding:8px 12px;border-radius:10px;">
+          <span>المقروء اليوم: <strong id="pagesReadTodayText">0</strong> من <strong id="wirdTargetPagesText">2</strong> صفحات</span>
+          <span id="quranSourceBadge">نص موثق (حفص)</span>
+        </div>
+
+        <!-- Mushaf Reading Container -->
+        <div class="mushaf-box">
+          <div class="mushaf-header">
+            <span id="mushafSurahName">سُورَةُ الْفَاتِحَةِ</span> — <span id="mushafPageNumber">صفحة 1</span>
+          </div>
+          <div id="mushafBismillah" class="bismillah-line" style="display:none;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+          <div id="mushafContent" class="quran-text">جارٍ تحميل الصفحة...</div>
+        </div>
+
+        <div class="page-controls">
+          <button class="btn btn-outline" onclick="changeQuranPage(-1)">→ الصفحة السابقة</button>
+          <button class="btn btn-outline" onclick="saveBookmark()">🔖 حفظ الموضع</button>
+          <button class="btn btn-primary" onclick="changeQuranPage(1)">الصفحة التالية ←</button>
+        </div>
+
+        <button class="btn btn-gold btn-block" style="margin-top:12px;" onclick="markWirdCompleted()">
+          ✓ تسجيل إتمام الورد اليومي
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. قسم الأذكار ==================== -->
+    <section id="view-adhkar" class="view-section">
+      <div class="card-header" style="padding:0 4px;">
+        <div class="card-title">📿 الأذكار اليومية الموثقة</div>
+        <button class="btn btn-outline" style="padding:5px 10px;font-size:0.8rem;" onclick="resetCurrentCategory()">إعادة الضبط</button>
+      </div>
+      <div id="adhkarCategoryPills" class="category-pills"></div>
+      <div id="adhkarListContainer"></div>
+    </section>
+
+    <!-- ==================== 4. قسم الصلاة على النبي ﷺ ==================== -->
+    <section id="view-salawat" class="view-section">
+      <div class="card counter-stage">
+        <div class="card-title" style="justify-content:center;font-size:1.25rem;">ﷺ الصلاة على النبي ﷺ</div>
+        <p style="font-family:'Amiri',serif;font-size:1.18rem;color:var(--text-muted);margin-top:6px;">
+          «اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ»
+        </p>
+
+        <button class="big-tap-circle" onclick="incrementSalawat()">
+          <span class="big-count-num" id="salawatBigCount">0</span>
+          <span class="big-count-sub">اضغط للصلاة على النبي ﷺ</span>
+        </button>
+
+        <div style="max-width:280px;margin:0 auto 14px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.84rem;color:var(--text-muted);">
+            <span>الهدف الاختياري اليومي:</span>
+            <strong id="salawatGoalDisplay">100</strong>
+          </div>
+          <div class="progress-track">
+            <div id="salawatProgressBar" class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="changeSalawatGoal()">تعديل الهدف الاختياري</button>
+          <button class="btn btn-outline" onclick="resetSalawatToday()">تصفير عداد اليوم</button>
+        </div>
+        <p style="font-size:0.78rem;color:var(--text-muted);margin-top:14px;">
+          الهدف اختياري للتشجيع فقط، ولكل صلاة على النبي ﷺ أجرها وثوابها.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 5. قسم الاستغفار والتسبيح ==================== -->
+    <section id="view-tasbih" class="view-section">
+      <div class="card counter-stage">
+        <div class="card-title" style="justify-content:center;">🌿 الاستغفار والتسبيح</div>
+
+        <div class="form-group" style="margin-top:12px;">
+          <select id="tasbihSelect" class="form-control" onchange="selectTasbihItem()"></select>
+        </div>
+
+        <div id="activeTasbihPhrase" style="font-family:'Amiri',serif;font-size:1.65rem;font-weight:700;color:var(--primary);margin:10px 0;">
+          أَسْتَغْفِرُ اللَّهَ
+        </div>
+
+        <button class="big-tap-circle" onclick="incrementTasbih()">
+          <span class="big-count-num" id="tasbihBigCount">0</span>
+          <span class="big-count-sub" id="tasbihTargetSub">الهدف الاختياري: 100</span>
+        </button>
+
+        <div style="display:flex;gap:10px;justify-content:center;margin-bottom:16px;">
+          <button class="btn btn-outline" onclick="resetSelectedTasbih()">تصفير العداد الحالي</button>
+        </div>
+
+        <!-- Add Custom Dhikr -->
+        <div style="border-top:1px solid var(--border-color);padding-top:14px;text-align:right;">
+          <div style="font-weight:700;font-size:0.92rem;margin-bottom:8px;">+ إضافة ذكر مفضل</div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="customDhikrInput" class="form-control" placeholder="اكتب الذكر هنا..." style="flex:2;" />
+            <input type="number" id="customDhikrTarget" class="form-control" placeholder="العدد" value="33" min="1" style="flex:1;" />
+            <button class="btn btn-primary" onclick="addCustomTasbih()">إضافة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. قسم متابعة الإنجاز ==================== -->
+    <section id="view-progress" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📊 لوحة متابعة الإنجاز الهادئة</div>
+        </div>
+        <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:14px;">
+          خطوات يسيرة وثابتة تُنير يومك وتُعينك على الاستمرار برفق دون ضغط.
+        </p>
+
+        <div id="todayChecklist"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🗓️ التزام ورد القرآن</div>
+        </div>
+        <div class="summary-row" style="grid-template-columns:repeat(2,1fr);">
+          <div class="stat-box">
+            <div class="stat-num" id="weekCommitmentStat">0%</div>
+            <div class="stat-label">خلال آخر 7 أيام</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="monthCommitmentStat">0%</div>
+            <div class="stat-label">خلال آخر 30 يومًا</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🕰️ سجل الأيام السابقة</div>
+        </div>
+        <div id="historyListContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. الإعدادات والتذكيرات ==================== -->
+    <section id="view-settings" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔔 نظام التذكيرات والإشعارات</div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <button class="btn btn-primary btn-block" onclick="requestNotificationPermission()">
+            تفعيل إذن الإشعارات في الجهاز
+          </button>
+          <div id="notifPermissionStatus" style="font-size:0.8rem;color:var(--text-muted);margin-top:6px;text-align:center;"></div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>تذكير أذكار الصباح</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);">«لا تنسَ أذكار الصباح، ابدأ يومك بذكر الله»</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input type="time" id="timeMorning" class="form-control" style="padding:6px;width:auto;" onchange="saveReminderSettings()" />
+            <label class="switch">
+              <input type="checkbox" id="toggleMorning" onchange="saveReminderSettings()" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>تذكير أذكار المساء</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);">«ألا بذكر الله تطمئن القلوب»</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input type="time" id="timeEvening" class="form-control" style="padding:6px;width:auto;" onchange="saveReminderSettings()" />
+            <label class="switch">
+              <input type="checkbox" id="toggleEvening" onchange="saveReminderSettings()" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>تذكير ورد القرآن الكريم</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);">«صفحات قليلة تفصلك عن إتمام وردك اليوم»</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input type="time" id="timeQuran" class="form-control" style="padding:6px;width:auto;" onchange="saveReminderSettings()" />
+            <label class="switch">
+              <input type="checkbox" id="toggleQuran" onchange="saveReminderSettings()" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>تذكير دوري بالصلاة على النبي والاستغفار</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);">«صلِّ على النبي ﷺ» (كل ساعتين بلطف)</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="togglePeriodic" onchange="saveReminderSettings()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>صوت تنبيه هادئ داخل التطبيق</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);">نغمة لطيفة عند التذكير أو إتمام الذكر</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleSound" onchange="saveReminderSettings()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <button class="btn btn-outline btn-block" style="margin-top:12px;" onclick="sendTestNotification()">
+          تجربة إشعار تذكيري الآن
+        </button>
+
+        <div style="background:var(--bg-soft);padding:12px;border-radius:12px;margin-top:14px;font-size:0.8rem;color:var(--text-muted);">
+          <strong>ملاحظة تقنية شفافة حول الإشعارات:</strong><br/>
+          تعمل التذكيرات المجدولة محليًا بدقة طالما التطبيق مفتوح أو يعمل في خلفية المتصفح. نظرًا لقيود المتصفحات في وضع عدم الاتصال الكامل (بدون خادم Web Push Server)، قد يؤجل النظام إشعارات الخلفية عند إغلاق التطبيق تمامًا لتوفير البطارية.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🎨 المظهر والبيانات</div>
+        </div>
+        <button class="btn btn-outline btn-block" onclick="toggleDarkMode()">
+          تبديل الوضع الليلي / النهاري
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+    <button class="nav-item active" data-view="home" onclick="switchView('home')">
+      <span class="nav-icon">🏠</span>
+      <span>الرئيسية</span>
+    </button>
+    <button class="nav-item" data-view="quran" onclick="switchView('quran')">
+      <span class="nav-icon">📖</span>
+      <span>القرآن</span>
+    </button>
+    <button class="nav-item" data-view="adhkar" onclick="switchView('adhkar')">
+      <span class="nav-icon">📿</span>
+      <span>الأذكار</span>
+    </button>
+    <button class="nav-item" data-view="salawat" onclick="switchView('salawat')">
+      <span class="nav-icon">🤍</span>
+      <span>الصلاة ﷺ</span>
+    </button>
+    <button class="nav-item" data-view="tasbih" onclick="switchView('tasbih')">
+      <span class="nav-icon">🌿</span>
+      <span>التسبيح</span>
+    </button>
+    <button class="nav-item" data-view="progress" onclick="switchView('progress')">
+      <span class="nav-icon">📊</span>
+      <span>إنجازي</span>
+    </button>
+  </nav>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
